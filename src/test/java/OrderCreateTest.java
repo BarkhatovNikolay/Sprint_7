@@ -1,8 +1,7 @@
+
 import io.qameta.allure.Step;
 import io.qameta.allure.junit4.DisplayName;
-import io.restassured.RestAssured;
 import io.restassured.response.Response;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -10,12 +9,11 @@ import org.junit.runners.Parameterized;
 import static org.hamcrest.CoreMatchers.notNullValue;
 
 @RunWith(Parameterized.class)
-public class OrderTest {
-    private static final String URL_SERVER = "https://qa-scooter.praktikum-services.ru";
-    private static final String CREATE_ORDER = "/api/v1/orders";
+public class OrderCreateTest extends BaseTest {
+    private OrderApi orderApi = new OrderApi();
     private final String[] color;
 
-    public OrderTest(String[] color) {
+    public OrderCreateTest(String[] color) {
         this.color = color;
     }
     @Parameterized.Parameters
@@ -27,11 +25,7 @@ public class OrderTest {
                 {new String[]{}}
         };
     }
-    @Before
-    @Step("Настройка URL")
-    public void setUp(){
-        RestAssured.baseURI = URL_SERVER;
-    }
+
 
     @Step("Создание заказа с цветом")
     private Order createOrderWithColor(String[] color){
@@ -47,43 +41,23 @@ public class OrderTest {
                 color
         );
     }
-    @Step("Создание заказа")
-    private Response createOrder(Order order){
-        return RestAssured.given()
-                .header("Content-type", "application/json")
-                .body(order)
-                .post(CREATE_ORDER);
-    }
-    @Step("Получение листа заказа")
-    private Response getOrderList(){
-        return RestAssured.given()
-                .get(CREATE_ORDER);
-    }
+
+
     @Step("Проверка успешного заказа")
     public void verifyOrderCreateSuccess(Response response){
         response.then()
                 .statusCode(201)
                 .body("track", notNullValue());
     }
-    @Step("Проверка списка заказа")
-    public void verifyOrderListSuccess(Response response){
-        response.then()
-                .statusCode(200)
-                .body("orders", notNullValue());
-    }
+
     @Test
     @DisplayName("Создание заказа с разными цветами")
     public void orderWithDifferentColorsReturnTrack(){
         Order order = createOrderWithColor(color);
-        Response response = createOrder(order);
+        Response response = orderApi.createOrder(order);
         verifyOrderCreateSuccess(response);
     }
-    @Test
-    @DisplayName("Получение списка заказа")
-    public void getOrderListReturnOrders(){
-        Response response = getOrderList();
-        verifyOrderListSuccess(response);
-    }
+
 
 }
 
